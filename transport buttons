@@ -1,4 +1,6 @@
 //Main Sketch code
+//inspired by the buttons on the reaper DAW software 
+
 
 int numtracks = 10; 
 int spacing = 40;     //each button sits 40 pixels to the right of the last one 
@@ -7,17 +9,21 @@ int faderyoffset = 60;
 int mutexoffset=20;int muteyoffset=35;int mutesize=20;  //same button parameters
 int soloxoffset=20; int soloyoffset=10; int solosize=20;
 int numtransport=4;   // 4 transport buttons including play,pause,record and stop
+int rec=0; int play=1; int stop=2; int pause =3;
 
 import oscP5.*; 
 import netP5.*; 
+
 //creating new instances under wigBtn class
 wigFader[]fader =new wigFader[numtracks]; 
 wigBtn[]buttons =new wigBtn[numtracks];  
 wigBtn[] mutebtns=new wigBtn[numtracks];
-wigBtn[]transportbtns=new wigBtn[numtransport]; 
+wigBtn[]transportbtns=new wigBtn[numtransport]; //can't use [numtracks] here as it doesn't refer to tracks
+                                                //as transport buttons control the whole track
 
-String[] transportaddr = {"/play","/pause","/record","/stop"};   //added string of transport buttons
-char[] transportchar = {'>','|','R','.'};                       // to the main sketch so they are repeated 
+String[] transportaddr = {"/record","/play","/stop","/pause"};   //added string of transport buttons
+char[] transportchar = {'R','>','.','|'};                       // as global variables 
+                                                                //so they are repeated in each function
 
 OscP5 oscP5; 
 NetAddress Reaper; 
@@ -30,8 +36,8 @@ void setup() {
 
   //width = 20 and height = 80; 
 
-  for(int i=0;i<numtracks;i++) 
-  fader[i] = new wigFader(faderxoffset+(i*spacing),faderyoffset,20,80);  
+for(int i=0;i<numtracks;i++) 
+fader[i] = new wigFader(faderxoffset+(i*spacing),faderyoffset,20,80);  
  
  for(int i=0;i<buttons.length;i++)
  buttons[i]=new wigBtn(soloxoffset+i*spacing,soloyoffset,solosize);     //created new button variables so it aligns with faders 
@@ -40,15 +46,26 @@ void setup() {
  mutebtns[i]=new wigBtn(mutexoffset+i*spacing,muteyoffset,mutesize);   
  mutebtns[i].offc=color(255,128,0);
  mutebtns[i].onc =color(0,128,255);
- mutebtns[i].btnChar = 'M';            //mute buttons
+ mutebtns[i].btnChar = 'M';            // close mute button tab
  }
  
  for(int i=0;i<transportbtns.length;i++){
+   
  transportbtns[i]= new wigBtn(20+i*spacing,160,20);    // wigBtn(int _x,int _y,int _size) 
- transportbtns[i].btnChar = transportchar[i];          //textAscent is at 149 so 160 allows for 
-                                                       // 20 pixels till the end of the screen
- 
+ transportbtns[i].btnChar = transportchar[i];          //copies one character from transport char
+ transportbtns[i].offc = color(100);                   // list into one button, so the button knows which icon to draw
+                                                       
+ transportbtns[i].onc = color(140);                    
+                                                        // light grey(140) and darker grey(100) buttons for
+                                                       //all buttons set to grey but stop and pause                                                       //keep it 
  }
+ //'0' is record; first transport button stated
+ transportbtns[rec].offc = color(200,10,20); //Record button= bright red is normal look
+ transportbtns[rec].onc = color(255,10,100); //Record button= light red when active
+ //'1' is play as this is the second transport button stated                                           //higher r,b values for lighter colour when onc
+ transportbtns[play].offc = color(10,190,90);  //Play button = green, little red
+ transportbtns[play].onc = color(10,220,100);  //Play button = lighter green (higher values) 
+ 
  
   oscP5 = new OscP5(this,9000); 
   Reaper = new NetAddress("127.0.0.1",8000); 
