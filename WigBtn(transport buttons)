@@ -1,0 +1,125 @@
+//code from ex 5 wigBtn Class code 
+
+  class wigBtn{ 
+
+  int x,y,size; 
+
+  color onc,offc; 
+
+  color currentc; 
+
+  boolean btnon; 
+
+  boolean confirmedstate; 
+ 
+  char btnChar;
+
+  wigBtn(int _x,int _y,int _size) 
+
+  { 
+   
+    x = _x; 
+
+    y = _y; 
+
+    size = _size;   
+
+    onc = 128; 
+
+    offc = 255;  
+
+    btnon = false; 
+
+    confirmedstate = false; 
+    
+    btnChar='S';
+  
+}
+
+ void draw() {
+ 
+ boolean transport = (btnChar=='>' || btnChar=='|' || btnChar=='.' || btnChar=='R');
+//true for these characters and false for solo/mute buttons for example
+ 
+ float buttonCentreX = x + size/2;  //these are the parameters for the white outline 
+ float buttonCentreY = y + size/2;  //inside the transport buttons
+ 
+ strokeWeight(1);
+ if(transport)
+ noStroke();  //no outline over transport butons
+ else 
+ stroke(128); //thin grey border around Solo and Mute buttons
+ 
+ if(confirmedstate)
+ fill(onc);   //confirmed true for each button
+ else 
+ fill(offc);    //confirmed false
+ 
+ if(transport)
+ ellipse(x+size/2,y+size/2,size,size);
+ else
+ rect(x,y,size,size);   
+ 
+ noStroke(); //white outlines in the buttons
+ fill(255);
+ 
+ if(btnChar=='>'){   // play character  
+ //triangle(x1,y1,x2,y2,x3,y3)
+ 
+ triangle(buttonCentreX-3, buttonCentreY-5,  
+ buttonCentreX-3, buttonCentreY+5,buttonCentreX+5, buttonCentreY);
+ }  //edge of trisngle is in the centre of the button
+ else if(btnChar=='|') { //pause is two white bars             
+  rect(buttonCentreX-4.4,buttonCentreY-5,3,10);
+  rect(buttonCentreX+1,buttonCentreY-5,3,10);
+ }  //height is 10, radius of transport buttons is 10, so it sits in the middle 
+else if(btnChar=='.'){       // stop is a white square
+rect(buttonCentreX-3.75,buttonCentreY-3.75,7.5,7.5);
+} //-3.75 value refers to the x,y coordinate of the top left value   
+else if(btnChar=='R') {     // record is a white ring on the red circle
+noFill();  //white ring
+stroke(255);
+strokeWeight(2); //the ring is 2 pixels thick
+ellipse(x+size/2,y+size/2,size*0.45,size*0.45);
+}    //buttonCentreX and buttonCentreY are 
+     //the ellipses first parameters
+
+else {  //this code runs for the solo and mute buttons
+ 
+ fill(0);
+ textSize(20);
+ text(btnChar,x+size/2-textWidth(btnChar)/2,y+size/2+textAscent()/2); 
+//text positioned at half width of radius and height(textAscent) of radius
+} 
+ stroke(128);         //restore deafault look
+                      //so there aren't errors
+ strokeWeight(1);         
+ }
+
+  boolean togglebtn() 
+
+  { 
+
+    //check to see if button was pressed, if it was, return true so the  
+
+    //sketch can send the state of the button to Reaper,  
+
+    //return false otherwise 
+
+    if(mousePressed && mouseX > x && mouseX < x+size && mouseY > y && mouseY < y+size) 
+
+    { 
+
+btnon = !btnon; 
+confirmedstate = btnon;  //button turns blue to indicate when pressed on screen.
+return true; 
+
+} 
+ 
+return false; 
+
+  } 
+ }
+
+
+ 
